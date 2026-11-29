@@ -28,6 +28,7 @@ sudo apt install docker-ce \
 	docker-buildx-plugin \
 	docker-compose-plugin
 
-sudo systemctl start docker
-sudo usermod -aG docker "$USER" 
+sudo groupadd docker
+sudo usermod -aG docker $USER #Allows using docker without sudo
 
+sudo systemctl start docker # May require reboot
