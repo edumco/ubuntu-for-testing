@@ -74,7 +74,7 @@
 	touch "$HOME/.bash_aliases"
 	
 	# Adds 'update' alias
-	echo "alias update=topgrade --yes"
+	echo "alias update=topgrade --yes --cleanup"
 	
 	# Reloads the bash session
 	source "$HOME/.profile"
