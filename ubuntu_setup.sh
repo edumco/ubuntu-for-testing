@@ -68,6 +68,35 @@
 
 	deb-get install topgrade
 
+	# Make sure config exists
+	touch "$HOME/.config/topgrade.toml"
+
+	# rewrites config
+	{
+		[linux]
+		sudo_command = "sudo"
+		sudo_loop = true
+		ask_retry = false
+		
+		[commands]
+		"Clean up old snaps" = "snap list --all | awk '/disabled/{print $1" --revision "$3}' | xargs -rn3 sudo snap remove"
+		
+		[containers]
+		system_prune = true
+		
+		[git]
+		# Whether to perform a `git fetch` instead of `git pull`
+		fetch_only = true
+		
+		# When a repo is not on its default branch, fetch the default branch
+		fallback_to_fetch_default = false
+		
+		[skills]
+		# Package runner to use to run the `skills` CLI when no local `skills`
+		package_manager = "pnpm"
+	
+	} > "$HOME/.config/topgrade.toml"
+
 # Alias 'update' (An easy command to use everyday)
 	
 	# Make sure .bash_aliases exists
@@ -81,4 +110,4 @@
 	source "$HOME/.bashrc"
 	
 	# Test the alias
-	update 
+	update
