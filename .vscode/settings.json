@@ -1,0 +1,15 @@
+{
+  // Points shellcheck to the workspace root directory for resolving sourced files
+  "shellcheck.useWorkspaceRootAsCwd": true,
+
+  // Automatically format shell scripts on save using the specified formatter
+  "[shellscript]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+
+  // Applies Google Shell Style Guide formatting for indentation and case-insensitive checks
+  "shellformat.flag": "-i 2 -ci"
+}

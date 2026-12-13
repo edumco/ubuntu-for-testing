@@ -32,7 +32,7 @@
 
 	sudo ln -s "$HOME/.local/bin/dra" /usr/local/bin/dra
 
-	source ".profile"
+	source "$HOME.profile"
 
 # AppImage apps support
 

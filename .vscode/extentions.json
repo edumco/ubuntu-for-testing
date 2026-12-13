@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "timonwong.shellcheck",
+        "mads-hartmann.bash-ide-vscode",
+        "foxundermoon.shell-format",
+        "ashray.bashcoach"
+    ]
+}

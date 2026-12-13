@@ -1,4 +1,4 @@
 # Disable a warning about shellcheck not being able to find a file.
 # Bash can source files that are not in the current directory, so this warning is not relevant.
 
-disable=SC1091
+disable=SC1090,SC1091
