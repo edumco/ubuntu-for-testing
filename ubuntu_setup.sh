@@ -1,7 +1,5 @@
 #!/bin/bash
 
-# shellcheck disable=SC1009,SC1083,SC1091,SC2046,SC2250
-
 # Updates all apps
 
 	sudo apt-get update && sudo apt-get upgrade --yes
@@ -12,7 +10,7 @@
 	 
 # Essential Packages
 	
-	sudo apt-get install --yes $(check-language-support) # Language Support
+	sudo apt-get install --yes "$(check-language-support)" # Language Support
 	sudo apt-get install --yes ubuntu-drivers-common # Third-party drivers
 	sudo apt-get install --yes ubuntu-restricted-extras # Media codecs and fonts
 	sudo apt-get install --yes curl wget # download tools used in scripts 
@@ -34,32 +32,39 @@
 
 	sudo ln -s "$HOME/.local/bin/dra" /usr/local/bin/dra
 
-	source "$HOME/.profile"
+	source ".profile"
 
 # AppImage apps support
+
+	# Removes conflicting AppImageLauncher if installed	
+	sudo apt remove --purge appimagelauncher
+	rm "$HOME/Applications/appimagelauncher*"
+	rm "$HOME/Applications/AppImage*"
+	rm "$HOME/.config/appimagelauncher.cfg"
 
 	# Installs support for old AppImage apps 
 	sudo apt-get --yes install libfuse2t64
 	
 	# Install AppManager (install and uninstall AppImages)
-	sudo dra download https://github.com/kem-a/AppManager \
-		--select AppManager-{tag}-anylinux-x86_64.AppImage \
-		--output "$HOME/app-manager" \
+	readonly am_repo="https://github.com/kem-a/AppManager"
+	readonly am_fileSelector="AppManager-{tag}-anylinux-x86_64.AppImage"
+	readonly am_downloadOutput="$HOME/AppManager.AppImage"
+	
+	sudo dra download "${am_repo}"\
+		--select "${am_fileSelector}" \
+		--output "${am_downloadOutput}" \
 		--install
 
-	source "$HOME/.profile" 
-
-	# Removes conflicting AppImageLauncher if installed	
-	sudo apt remove --purge appimagelauncher
-	$HOME/Applications/AppManager uninstall $HOME/Applications/AppImageLauncher
-	rm $HOME/Applications/appimagelauncher*
-	rm $HOME/Applications/AppImage*
 
 # Deb-get (selected packages in debian format)
 
-	sudo dra download https://github.com/wimpysworld/deb-get \
-		--select deb-get_{tag}-1_all.deb \
-		--output "$HOME/deb-get.deb" \
+	readonly debget_repo="https://github.com/wimpysworld/deb-get"
+	readonly debget_fileSelector="deb-get_{tag}-1_all.deb"
+	readonly debget_downloadOutput="$HOME/deb-get.deb"
+
+	sudo dra download "${debget_repo}" \
+		--select "${debget_fileSelector}" \
+		--output "${debget_downloadOutput}" \
 		--install
 
 	deb-get update # populates the deb-get database with all available packages
