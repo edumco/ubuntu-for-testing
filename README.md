@@ -26,8 +26,6 @@ Clone this project and execute the `ubuntu-setup.sh` script:
 git clone https://github.com/edumco/ubuntu-for-testing.git
 cd ubuntu-for-testing && chmod +x ubuntu_setup.sh
 ./ubuntu_setup.sh
-cd tools && chmod +x $(ls) && cd ..
-cd environments && chmod +x $(ls) && cd ..
 ```
 
 After the installations you'll be able to:
