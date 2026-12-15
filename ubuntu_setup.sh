@@ -2,8 +2,6 @@
 
 set -euo pipefail
 
-script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-
 link_command_in_usr_local_bin() {
 	sudo ln -sfn "$1" "/usr/local/bin/$2"
 }
@@ -58,14 +56,11 @@ else
 	echo "AppManager could not be found, installing..."
 	sudo apt-get install --yes libfuse2t64
 
-	readonly am_repo="https://github.com/kem-a/AppManager"
-	readonly am_file_selector="AppManager-{tag}-anylinux-x86_64.AppImage"
-	readonly am_download_output="$HOME/AppManager.AppImage"
-
-	sudo dra download "$am_repo" \
-		--select "$am_file_selector" \
-		--output "$am_download_output" \
+	sudo dra download "https://github.com/kem-a/AppManager" \
+		--select "AppManager-{tag}-anylinux-x86_64.AppImage" \
+		--output "$HOME/AppManager.AppImage" \
 		--install
+
 	link_command_in_usr_local_bin "$HOME/.local/bin/app-manager" app-manager
 	link_command_in_usr_local_bin "$HOME/.local/bin/app-manager" am
 fi
@@ -74,22 +69,18 @@ fi
 if is_installed deb-get; then
 	echo "deb-get is already installed, skipping installation."
 else
-	readonly debget_repo="https://github.com/wimpysworld/deb-get"
-	readonly debget_file_selector="deb-get_{tag}_all.deb"
-	readonly debget_download_output="$HOME/deb-get.deb"
-
-	sudo dra download "$debget_repo" \
-		--select "$debget_file_selector" \
-		--output "$debget_download_output" \
-		--install
-
+	echo "deb-get is not installed, installing..."
+	sudo dra download "https://github.com/wimpysworld/deb-get" \
+			--select "deb-get_{tag}_all.deb" \
+			--output "$HOME/deb-get.deb" \
+			--install
 	deb-get update
-	
 fi
 
 # Topgrade (detects and updates all package managers)
 deb-get install topgrade
 mkdir -p "$HOME/.config"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cp "$script_dir/topgrade.toml" "$HOME/.config/topgrade.toml"
 link_command_in_usr_local_bin /usr/bin/topgrade update
 
