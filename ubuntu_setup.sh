@@ -25,9 +25,14 @@ sudo apt-get install --yes \
 	curl wget git git-doc
 
 # Flatpak support
-sudo apt-get install --yes flatpak
-flatpak remote-add --user --if-not-exists flathub \
-	https://flathub.org/repo/flathub.flatpakrepo
+if is_installed flatpak; then
+	echo "flatpak is already installed, skipping installation."
+else
+	echo "flatpak could not be found, installing..."
+	sudo apt-get install --yes flatpak
+	flatpak remote-add --user --if-not-exists flathub \
+		https://flathub.org/repo/flathub.flatpakrepo
+fi
 
 # DRA (Download Release Assets from GitHub)
 if is_installed dra; then
