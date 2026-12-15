@@ -40,7 +40,8 @@ After the installations you'll be able to:
 
 1. The main script installs some package managers (Flatpak, AppManager, DRA, deb-get)
 2. Install [Topgrade](https://github.com/topgrade-rs/topgrade) that automaticly detects and updates all package managers
-4. Creates an alias `update` to call topgrade
+3. Updates the topgrade configuration with some personal preferences
+4. Creates the `update` command to call Topgrade
 
 Every time you enter `update` on the terminal, all the update and cleanup commands are executed.
 

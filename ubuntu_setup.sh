@@ -1,95 +1,96 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Updates all apps
+set -euo pipefail
 
-	sudo apt-get update && sudo apt-get upgrade --yes
-	sudo apt-get autoremove --purge --yes # removes unused dependencies
-	sudo apt-get autoclean --yes # removes downloaded files
-	sudo snap set system refresh.retain=2 # reduce unused dependencies
-	sudo snap refresh
-	 
-# Essential Packages
-	
-	sudo apt-get install --yes "$(check-language-support)" # Language Support
-	sudo apt-get install --yes ubuntu-drivers-common # Third-party drivers
-	sudo apt-get install --yes ubuntu-restricted-extras # Media codecs and fonts
-	sudo apt-get install --yes curl wget # download tools used in scripts 
-	sudo apt-get install --yes git git-doc # git
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+link_command_in_usr_local_bin() {
+	sudo ln -sfn "$1" "/usr/local/bin/$2"
+}
+
+is_installed() {
+	local command_name="$1"
+
+	command -v "$command_name" &>/dev/null ||
+		[ -x "$HOME/.local/bin/$command_name" ] ||
+		[ -x "/usr/local/bin/$command_name" ]
+}
+
+# Update system and install essential packages
+sudo apt-get update
+sudo apt-get upgrade --yes
+sudo snap refresh
+sudo apt-get install --yes \
+	"$(check-language-support)" \
+	ubuntu-drivers-common \
+	ubuntu-restricted-extras \
+	curl wget git git-doc
 
 # Flatpak support
+sudo apt-get install --yes flatpak
+flatpak remote-add --user --if-not-exists flathub \
+	https://flathub.org/repo/flathub.flatpakrepo
 
-	sudo apt-get install --yes flatpak
-	flatpak remote-add --user --if-not-exists \
-	flathub https://flathub.org/repo/flathub.flatpakrepo
+# DRA (Download Release Assets from GitHub)
+if is_installed dra; then
+	echo "dra is already installed, skipping installation."
+else
+	echo "dra could not be found, installing..."
+	curl --silent --show-error --fail --proto '=https' \
+		--location https://raw.githubusercontent.com/devmatteini/dra/refs/heads/main/install.sh |
+		bash -s -- --to "$HOME/.local/bin/dra"
+	link_command_in_usr_local_bin "$HOME/.local/bin/dra" dra
+fi
 
-# DRA (Download Release Assets from GitHub) Helps installation directly from GitHub 
+# AppImage support via AppManager (AppImageLauncher is not compatible with AppManager)
+if is_installed appimagelauncher; then
+	echo "AppImageLauncher is installed, removing..."
+	sudo apt-get remove --purge --yes appimagelauncher
+	rm -f \
+		"$HOME"/Applications/appimagelauncher* \
+		"$HOME"/Applications/AppImage* \
+		"$HOME/.config/appimagelauncher.cfg"
+fi
 
-	curl --silent --show-error --fail --proto '=https'\
-		--location https://raw.githubusercontent.com/devmatteini/dra/refs/heads/main/install.sh \
-		--output install.sh 
+if is_installed app-manager; then
+	echo "AppManager is already installed, skipping installation."
+else
+	echo "AppManager could not be found, installing..."
+	sudo apt-get install --yes libfuse2t64
 
-	bash install.sh --to "$HOME/.local/bin/dra"
-
-	sudo ln -s "$HOME/.local/bin/dra" /usr/local/bin/dra
-
-	source "$HOME.profile"
-
-# AppImage apps support
-
-	# Removes conflicting AppImageLauncher if installed	
-	sudo apt remove --purge appimagelauncher
-	rm "$HOME/Applications/appimagelauncher*"
-	rm "$HOME/Applications/AppImage*"
-	rm "$HOME/.config/appimagelauncher.cfg"
-
-	# Installs support for old AppImage apps 
-	sudo apt-get --yes install libfuse2t64
-	
-	# Install AppManager (install and uninstall AppImages)
 	readonly am_repo="https://github.com/kem-a/AppManager"
-	readonly am_fileSelector="AppManager-{tag}-anylinux-x86_64.AppImage"
-	readonly am_downloadOutput="$HOME/AppManager.AppImage"
-	
-	sudo dra download "${am_repo}"\
-		--select "${am_fileSelector}" \
-		--output "${am_downloadOutput}" \
+	readonly am_file_selector="AppManager-{tag}-anylinux-x86_64.AppImage"
+	readonly am_download_output="$HOME/AppManager.AppImage"
+
+	sudo dra download "$am_repo" \
+		--select "$am_file_selector" \
+		--output "$am_download_output" \
 		--install
+	link_command_in_usr_local_bin "$HOME/.local/bin/app-manager" app-manager
+	link_command_in_usr_local_bin "$HOME/.local/bin/app-manager" am
+fi
 
-
-# Deb-get (selected packages in debian format)
-
+# deb-get (selected packages in Debian format)
+if is_installed deb-get; then
+	echo "deb-get is already installed, skipping installation."
+else
 	readonly debget_repo="https://github.com/wimpysworld/deb-get"
-	readonly debget_fileSelector="deb-get_{tag}-1_all.deb"
-	readonly debget_downloadOutput="$HOME/deb-get.deb"
+	readonly debget_file_selector="deb-get_{tag}_all.deb"
+	readonly debget_download_output="$HOME/deb-get.deb"
 
-	sudo dra download "${debget_repo}" \
-		--select "${debget_fileSelector}" \
-		--output "${debget_downloadOutput}" \
+	sudo dra download "$debget_repo" \
+		--select "$debget_file_selector" \
+		--output "$debget_download_output" \
 		--install
 
-	deb-get update # populates the deb-get database with all available packages
-
-# Topgrade (Detects and updates all package managers of your machine
-
-	deb-get install topgrade
-
-	# Make sure config exists
-	touch "$HOME/.config/topgrade.toml"
-
-	# Adds my default config to topgrade.toml
-	cat topgrade.toml > "$HOME/.config/topgrade.toml"
-
-# Alias 'update' (An easy command to use everyday)
+	deb-get update
 	
-	# Make sure .bash_aliases exists
-	touch "$HOME/.bash_aliases"
-	
-	# Adds 'update' alias
-	echo "alias update=topgrade"
-	
-	# Reloads the bash session
-	source "$HOME/.profile"
-	source "$HOME/.bashrc"
-	
-	# Test the alias
-	update
+fi
+
+# Topgrade (detects and updates all package managers)
+deb-get install topgrade
+mkdir -p "$HOME/.config"
+cp "$script_dir/topgrade.toml" "$HOME/.config/topgrade.toml"
+link_command_in_usr_local_bin /usr/bin/topgrade update
+
+update # Run all configured updates and clean up afterward.
